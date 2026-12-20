@@ -1,0 +1,26 @@
+{
+  "schema": "coolcode.platesolve.v1",
+  "jobId": "10349196",
+  "capturedAt": "2026-12-20T03:48:48Z",
+  "name": "Leo triplet 9hrs 2024_small.jpg",
+  "calibration": {
+    "ra": 169.95260046998717,
+    "dec": 13.253410488740618,
+    "width_arcsec": 8516.149053909596,
+    "height_arcsec": 6388.073849746917,
+    "radius": 1.478578275110707,
+    "pixscale": 1.9241186294418426,
+    "orientation": 115.09890066193532,
+    "parity": -1.0
+  },
+  "objects": [
+    "NGC 3627",
+    "M 66",
+    "NGC 3628",
+    "NGC 3623",
+    "M 65",
+    "The star n Leo",
+    "73 Leo"
+  ],
+  "note": "Leo Triplet wide field. Public job linked by Brian (bbasiaga) in Cloudy Nights, 8 April 2024. Only calibration metadata and object names are included."
+}

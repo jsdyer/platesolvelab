@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
+import os
 import subprocess
 import tempfile
 import threading
@@ -25,30 +26,41 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.locator("#example").click()
                 page.locator("#results").wait_for(state="visible")
-                assert "Leo Triplet" in page.locator("#receipt-name").inner_text()
-                assert "1.397" in page.locator("#metrics").inner_text()
+                assert "Leo Triplet" in page.locator("#selected option:checked").inner_text()
+                assert "1.397" in page.locator("#leg-a").inner_text()
                 page.locator("#job").fill("777")
                 page.locator("#inspect-form button").click()
                 page.locator("#job-help").wait_for(state="visible")
                 assert "777" in page.locator("#requested-job").inner_text()
+                assert page.locator("#info-url").get_attribute("href").endswith("/jobs/777/info/")
+                assert "2.10" in page.locator("#comparison").inner_text()
+                page.click("#tab-gear")
+                assert "2 of 3" in page.inner_text("#gearinfo")
+                page.fill("#rotation", "90")
+                assert "3 of 3" in page.inner_text("#gearinfo")
+                page.click("#tab-compare")
+                page.click("#sample")
+                page.click("#native")
+                assert page.locator("#list article").count() == 4
+                assert "m63.fits" in page.locator("#selected option:checked").inner_text()
                 import json
                 receipt = json.loads((ROOT / "web/data/example.json").read_text())
                 receipt["name"] = '<img src=x onerror="alert(1)">'
                 receipt["jobId"] = "888"
                 receipt["calibration"]["ra"] += 1
                 page.locator("#import").set_input_files({"name":"receipt.json","mimeType":"application/json","buffer":json.dumps(receipt).encode()})
-                page.wait_for_function("document.querySelector('#selected').options.length === 2")
-                assert page.locator("#receipt-name").inner_text() == receipt["name"]
+                page.wait_for_function("document.querySelector('#selected').options.length === 5")
+                assert page.locator("#selected option:checked").inner_text().startswith(receipt["name"])
                 assert page.locator("img").count() == 0
                 page.locator("#compare").select_option("0")
-                assert "CENTRE SEPARATION" in page.locator("#comparison").inner_text()
+                assert "CENTRE SEPARATION" in page.locator("#comparison").inner_text().upper()
                 with page.expect_download() as download:
                     page.locator("#save").click()
                 assert download.value.suggested_filename.endswith(".json")

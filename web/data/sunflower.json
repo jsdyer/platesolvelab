@@ -1,0 +1,22 @@
+{
+  "schema": "coolcode.platesolve.v1",
+  "jobId": "2646067",
+  "capturedAt": "2026-12-20T03:48:20Z",
+  "name": "m63.fits",
+  "calibration": {
+    "ra": 198.9559920174047,
+    "dec": 42.031627241005,
+    "width_arcsec": 1250.0528596076672,
+    "height_arcsec": 1282.9709182440024,
+    "radius": 0.24878743471317932,
+    "pixscale": 0.41668428653588907,
+    "orientation": 177.83925613469248,
+    "parity": 1.0
+  },
+  "objects": [
+    "NGC 5055",
+    "M 63",
+    "Sunflower galaxy"
+  ],
+  "note": "Public M63 example linked by Dustin Lang in the Astrometry discussion group. Only calibration metadata and object names are included."
+}
